@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SERVER_DIR="$ROOT/services/gemma-server"
+
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+cd "$ROOT"
+
+if [[ ! -d .venv ]]; then
+  PYTHON_BIN="${PYTHON_BIN:-}"
+  if [[ -z "$PYTHON_BIN" ]]; then
+    if command -v python3.12 >/dev/null 2>&1; then
+      PYTHON_BIN=python3.12
+    elif command -v python3.11 >/dev/null 2>&1; then
+      PYTHON_BIN=python3.11
+    else
+      echo "OpenVibe server needs Python 3.11 or 3.12." >&2
+      exit 1
+    fi
+  fi
+  uv venv .venv --python "$PYTHON_BIN"
+fi
+
+source .venv/bin/activate
+
+uv pip install -e "$SERVER_DIR[hybrid]"
+
+exec uvicorn openvibe_server.app:app --host "${OPENVIBE_HOST:-127.0.0.1}" --port "${OPENVIBE_PORT:-8765}"

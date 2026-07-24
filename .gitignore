@@ -1,0 +1,15 @@
+.DS_Store
+.build/
+.swiftpm/
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+*.wav
+*.log
+*.profraw
+dist/
+build/
+DerivedData/
+.env
+hf_cache/

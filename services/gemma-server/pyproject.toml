@@ -1,0 +1,43 @@
+[project]
+name = "openvibe-gemma-server"
+version = "0.1.0"
+description = "Local Gemma 4 E2B voice dictation server for OpenVibe."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "fastapi>=0.115.0",
+    "pydantic-settings>=2.6.0",
+    "python-multipart>=0.0.9",
+    "uvicorn[standard]>=0.30.0",
+]
+
+[project.optional-dependencies]
+litert = [
+    "litert-lm>=0.11.0",
+]
+hybrid = [
+    "litert-lm>=0.11.0",
+    "qwen-asr>=0.0.6",
+    "torch>=2.5.0",
+]
+mlx = [
+    "mlx>=0.20.0",
+]
+transformers = [
+    "accelerate>=1.0.0",
+    "librosa>=0.10.2",
+    "torch>=2.5.0",
+    "torchvision>=0.20.0",
+    "transformers>=4.57.0",
+]
+
+[tool.uv]
+package = false
+
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["openvibe_server*"]

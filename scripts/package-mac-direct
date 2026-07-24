@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+SWIFTC="$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+SDK="$DEVELOPER_DIR/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+APP_DIR="$ROOT/dist/OpenVibe.app"
+CONTENTS="$APP_DIR/Contents"
+MACOS="$CONTENTS/MacOS"
+RESOURCES="$CONTENTS/Resources"
+
+if [[ ! -x "$SWIFTC" ]]; then
+  echo "swiftc not found at $SWIFTC" >&2
+  exit 1
+fi
+
+rm -rf "$APP_DIR"
+mkdir -p "$MACOS" "$RESOURCES"
+
+"$SWIFTC" \
+  -sdk "$SDK" \
+  -target arm64-apple-macosx14.0 \
+  "$ROOT"/apps/mac/Sources/OpenVibeMac/*.swift \
+  -o "$MACOS/OpenVibeMac"
+
+cp "$ROOT/apps/mac/Info.plist" "$CONTENTS/Info.plist"
+cp "$ROOT/apps/mac/Sources/OpenVibeMac/Resources/MenuBarIcon.png" "$RESOURCES/MenuBarIcon.png"
+cp "$ROOT/apps/mac/Sources/OpenVibeMac/Resources/OpenVibe.icns" "$RESOURCES/OpenVibe.icns"
+codesign --force --deep --sign - "$APP_DIR" >/dev/null
+echo "$APP_DIR"

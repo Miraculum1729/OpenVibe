@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+APP_DIR="$ROOT/dist/OpenVibe.app"
+CONTENTS="$APP_DIR/Contents"
+MACOS="$CONTENTS/MacOS"
+RESOURCES="$CONTENTS/Resources"
+
+cd "$ROOT"
+swift build -c release
+
+rm -rf "$APP_DIR"
+mkdir -p "$MACOS" "$RESOURCES"
+cp "$ROOT/.build/release/OpenVibeMac" "$MACOS/OpenVibeMac"
+cp "$ROOT/apps/mac/Info.plist" "$CONTENTS/Info.plist"
+cp "$ROOT/apps/mac/Sources/OpenVibeMac/Resources/MenuBarIcon.png" "$RESOURCES/MenuBarIcon.png"
+cp "$ROOT/apps/mac/Sources/OpenVibeMac/Resources/OpenVibe.icns" "$RESOURCES/OpenVibe.icns"
+codesign --force --deep --sign - "$APP_DIR" >/dev/null
+
+echo "$APP_DIR"
